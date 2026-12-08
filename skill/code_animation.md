@@ -44,9 +44,33 @@ Focus on pristine **Flat Design** 2D HTML5 Canvas vector art running determinist
 - **STRICT PROHIBITIONS**:
   - **DILARANG KERAS** menggambar braket sudut (`┌ ┐ └ ┘`), garis reticle kamera, crosshairs, kisi-kisi kotak (*grid lines*), atau kertas milimeter di latar belakang!
   - **DILARANG KERAS** menggambar *oval ground drop shadow* di bawah objek!
-  - **DILARANG KERAS (ANTI-X-RAY / ANTI-TEMBUS PANDANG SAAT INTRO & OUTRO)**: **JANGAN PERNAH** memainkan `ctx.globalAlpha < 1` pada bagian-bagian objek padat yang saling bertumpuk (chassis, tutup, layar, tombol, blok isometrik, sisi atas/samping) baik saat *Intro* maupun *Outro* — apalagi dengan *delay* per bagian yang berbeda! Di Canvas 2D, komponen tumpang-tindih dengan `globalAlpha < 1` akan langsung terlihat **tembus pandang seperti X-ray** (garis/sudut di bawah atau di belakang menembus permukaan atas!).
-    - **Solusi Wajib Intro & Outro Solid (`globalAlpha = 1.0`)**: Biarkan seluruh objek solid tetap **100% opaque (`globalAlpha = 1.0`)**, lalu buat animasi masuk/keluarnya memakai **gerakan geometris murni**: *scale* (`0 -> 1 -> 0` dengan `back.out` / `back.in` di sekitar *pivot* utama), *slide* masuk-keluar tepi kanvas, retraksi/lipatan mekanis masuk ke dalam bodi induk, atau `ctx.clip()` *sweep/wipe*!
-    - *(Pengecualian darurat: jika seluruh scene memang harus fade serentak menjadi satu kesatuan utuh, wajib gambar seluruh objek `100% opaque` terlebih dulu ke offscreen buffer `opts._offCanvas`, lalu `ctx.drawImage(opts._offCanvas, 0, 0)` satu kali dengan `globalAlpha = sceneAlpha` — JANGAN pernah fade tiap shape di main `ctx`!)*
+  - **ATURAN WAJIB OPACITY FADE ANTI-TEMBUS PANDANG (PRE-COMP GROUP BUFFER)**: *Opacity fade* saat *Intro* maupun *Outro* **BOLEH digunakan** (termasuk dengan delay berbeda antar grup objek yang berdiri sendiri, mis. Bodi Mesin vs Kertas Struk vs Badge Terapung), **TETAPI DILARANG KERAS** menurunkan `ctx.globalAlpha < 1` langsung per-shape pada komponen padat yang saling bertumpuk di kanvas utama (karena menyebabkan efek tembus pandang/X-ray di mana garis belakang bocor ke permukaan depan!).
+    - **Solusi Wajib — Render Solid di Offscreen Buffer Dulu (`drawSolidGroup`)**: Setiap objek/grup padat yang ingin di-fade **WAJIB** digambar `100% opaque (alpha = 1)` terlebih dahulu ke *offscreen group buffer* (persis seperti Pre-Comp di After Effects), baru digambar **1 kali** ke `ctx` utama dengan `alpha`. Polanya (kompatibel di Browser Worker & Node `render_anim.mjs`):
+      ```js
+      const drawSolidGroup = (alpha, drawFn) => {
+        if (alpha <= 0.001) return;
+        if (alpha >= 0.999) { drawFn(ctx); return; }
+        if (!opts._grpCanvas || opts._grpCanvas.width !== ctx.canvas.width || opts._grpCanvas.height !== ctx.canvas.height) {
+          const Ctor = ctx.canvas.constructor;
+          opts._grpCanvas = typeof OffscreenCanvas !== "undefined"
+            ? new OffscreenCanvas(ctx.canvas.width, ctx.canvas.height)
+            : new Ctor(ctx.canvas.width, ctx.canvas.height);
+          opts._grpCtx = opts._grpCanvas.getContext("2d");
+        }
+        const gc = opts._grpCtx;
+        gc.resetTransform();
+        gc.clearRect(0, 0, opts._grpCanvas.width, opts._grpCanvas.height);
+        gc.setTransform(ctx.getTransform());
+        gc.globalAlpha = 1.0;
+        drawFn(gc); // Semua shape di dalam grup 100% solid (nol tembus pandang!)
+        ctx.save();
+        ctx.resetTransform();
+        ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
+        ctx.drawImage(opts._grpCanvas, 0, 0);
+        ctx.restore();
+      };
+      ```
+    - *(Alternatif bila tanpa offscreen buffer: pakai animasi masuk/keluar geometris pada `globalAlpha = 1.0` seperti scale `back.out`/`back.in`, slide, retraksi, atau `ctx.clip()`.)*
   - **DILARANG** menggambar anatomi wajah manusia realistis atau hewan! Fokus ke objek fisik, mesin, teknologi, ikonografi, arsitektur, flora, produk, dan elemen geometris.
 
 ### 2. Anti-Stutter & Silky-Smooth Motion Doctrine (Anti-Gerakan Patah)
