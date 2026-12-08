@@ -22,6 +22,8 @@ function parseArgs(argv) {
   const args = {
     script: null,
     preview: null,
+    heroPreview: null,
+    heroFrac: 0.5,
     out: null,
     width: 3840,
     height: 2160,
@@ -40,7 +42,12 @@ function parseArgs(argv) {
       const next = argv[i + 1];
       if (next && !next.startsWith('--')) { args.preview = next; i++; }
       else { args.preview = 'scratch/preview_sheet.png'; }
-    } else if (a === '--out') { args.out = argv[++i]; }
+    } else if (a === '--hero-preview') {
+      const next = argv[i + 1];
+      if (next && !next.startsWith('--')) { args.heroPreview = next; i++; }
+      else { args.heroPreview = 'scratch/preview_hero.png'; }
+    } else if (a === '--hero-time') { args.heroFrac = parseFloat(argv[++i]); }
+    else if (a === '--out') { args.out = argv[++i]; }
     else if (a === '--width') { args.width = parseInt(argv[++i], 10); }
     else if (a === '--height') { args.height = parseInt(argv[++i], 10); }
     else if (a === '--base-width') { args.baseWidth = parseInt(argv[++i], 10); }
@@ -177,51 +184,77 @@ async function main() {
   const executeRender = compileScript(rawCode);
   const scriptOpts = { width: baseWidth, height: baseHeight, duration };
 
-  if (args.preview) {
-    const previewPath = path.resolve(args.preview);
-    fs.mkdirSync(path.dirname(previewPath), { recursive: true });
-    const cols = 3;
-    const rows = 2;
-    const tileW = 640;
-    const tileH = Math.round((tileW * height) / width);
-    const frameCanvas = createCanvas(tileW, tileH);
-    const fCtx = frameCanvas.getContext('2d');
-    const sheetCanvas = createCanvas(tileW * cols, tileH * rows);
-    const sCtx = sheetCanvas.getContext('2d');
-    sCtx.fillStyle = '#0f172a';
-    sCtx.fillRect(0, 0, sheetCanvas.width, sheetCanvas.height);
+  if (args.preview || args.heroPreview) {
+    if (args.preview) {
+      const previewPath = path.resolve(args.preview);
+      fs.mkdirSync(path.dirname(previewPath), { recursive: true });
+      const cols = 3;
+      const rows = 2;
+      const tileW = 640;
+      const tileH = Math.round((tileW * height) / width);
+      const frameCanvas = createCanvas(tileW, tileH);
+      const fCtx = frameCanvas.getContext('2d');
+      const sheetCanvas = createCanvas(tileW * cols, tileH * rows);
+      const sCtx = sheetCanvas.getContext('2d');
+      sCtx.fillStyle = '#0f172a';
+      sCtx.fillRect(0, 0, sheetCanvas.width, sheetCanvas.height);
 
-    const fractions = [0, 0.2, 0.4, 0.6, 0.8, 0.98];
-    const scaleX = tileW / baseWidth;
-    const scaleY = tileH / baseHeight;
+      const fractions = [0, 0.2, 0.4, 0.6, 0.8, 0.98];
+      const scaleX = tileW / baseWidth;
+      const scaleY = tileH / baseHeight;
 
-    for (let idx = 0; idx < fractions.length; idx++) {
-      const t = fractions[idx] * duration;
-      fCtx.resetTransform();
-      fCtx.globalAlpha = 1.0;
-      fCtx.shadowBlur = 0;
-      fCtx.shadowColor = 'transparent';
-      fCtx.fillStyle = '#ffffff';
-      fCtx.fillRect(0, 0, tileW, tileH);
-      fCtx.save();
-      fCtx.scale(scaleX, scaleY);
-      executeRender(fCtx, t, scriptOpts, Zdog, gsap);
-      fCtx.restore();
+      for (let idx = 0; idx < fractions.length; idx++) {
+        const t = fractions[idx] * duration;
+        fCtx.resetTransform();
+        fCtx.globalAlpha = 1.0;
+        fCtx.shadowBlur = 0;
+        fCtx.shadowColor = 'transparent';
+        fCtx.fillStyle = '#ffffff';
+        fCtx.fillRect(0, 0, tileW, tileH);
+        fCtx.save();
+        fCtx.scale(scaleX, scaleY);
+        executeRender(fCtx, t, scriptOpts, Zdog, gsap);
+        fCtx.restore();
 
-      const col = idx % cols;
-      const row = Math.floor(idx / cols);
-      const dx = col * tileW;
-      const dy = row * tileH;
-      sCtx.drawImage(frameCanvas, dx, dy);
-      sCtx.fillStyle = 'rgba(0,0,0,0.65)';
-      sCtx.fillRect(dx + 8, dy + 8, 120, 26);
-      sCtx.fillStyle = '#ffffff';
-      sCtx.font = 'bold 14px sans-serif';
-      sCtx.fillText(`t = ${t.toFixed(2)}s`, dx + 16, dy + 26);
+        const col = idx % cols;
+        const row = Math.floor(idx / cols);
+        const dx = col * tileW;
+        const dy = row * tileH;
+        sCtx.drawImage(frameCanvas, dx, dy);
+        sCtx.fillStyle = 'rgba(0,0,0,0.65)';
+        sCtx.fillRect(dx + 8, dy + 8, 120, 26);
+        sCtx.fillStyle = '#ffffff';
+        sCtx.font = 'bold 14px sans-serif';
+        sCtx.fillText(`t = ${t.toFixed(2)}s`, dx + 16, dy + 26);
+      }
+
+      fs.writeFileSync(previewPath, sheetCanvas.toBuffer('image/png'));
+      console.log(`[preview] Contact sheet written: ${previewPath} (${sheetCanvas.width}x${sheetCanvas.height})`);
     }
 
-    fs.writeFileSync(previewPath, sheetCanvas.toBuffer('image/png'));
-    console.log(`[preview] Contact sheet written: ${previewPath} (${sheetCanvas.width}x${sheetCanvas.height})`);
+    // Also emit crisp 1920x1080 single hero close-up frame for sharp visual inspection
+    const parsedPreview = args.preview ? path.parse(path.resolve(args.preview)) : null;
+    const heroOut = args.heroPreview
+      ? path.resolve(args.heroPreview)
+      : path.join(parsedPreview.dir, `${parsedPreview.name}_hero.png`);
+    fs.mkdirSync(path.dirname(heroOut), { recursive: true });
+    const heroW = 1920;
+    const heroH = Math.round((heroW * height) / width);
+    const heroCanvas = createCanvas(heroW, heroH);
+    const hCtx = heroCanvas.getContext('2d');
+    const heroT = Math.max(0, Math.min(1, args.heroFrac)) * duration;
+    hCtx.resetTransform();
+    hCtx.globalAlpha = 1.0;
+    hCtx.shadowBlur = 0;
+    hCtx.shadowColor = 'transparent';
+    hCtx.fillStyle = '#ffffff';
+    hCtx.fillRect(0, 0, heroW, heroH);
+    hCtx.save();
+    hCtx.scale(heroW / baseWidth, heroH / baseHeight);
+    executeRender(hCtx, heroT, scriptOpts, Zdog, gsap);
+    hCtx.restore();
+    fs.writeFileSync(heroOut, heroCanvas.toBuffer('image/png'));
+    console.log(`[hero-preview] Full-HD hero frame (t=${heroT.toFixed(2)}s) written: ${heroOut} (${heroW}x${heroH})`);
     return;
   }
 

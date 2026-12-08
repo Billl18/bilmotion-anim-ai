@@ -13,17 +13,24 @@ Pilih **HANYA 1 file `.txt` paling lama (FIFO)**, bangun kode animasinya mengiku
 
 ---
 
-## Engine Eksekusi (JANGAN Pakai `python3 -c`!)
+## Engine & Alur Berpikir Wajib (Blueprint -> Preview Close-Up -> Render 4K!)
 
-1. Tulis file script animasi `.js` bersih (mis. `scratch/anim_job.js`) berisi fungsi `(ctx, t, opts, zdog, gsap) => { ... }` (gunakan koordinat kerja `1920x1080` atau sesuai `opts.width / opts.height`, karena renderer otomatis melakukan *vector scaling* ke `3840x2160` 4K tajam!).
-2. **Wajib Uji Preview Keyframe Dulu (~1–2 detik)**:
+0. **Langkah 0 WAJIB — Buat `scratch/blueprint.txt` Sebelum Menulis Kode**:
+   **DILARANG** langsung menulis `anim_job.js` tanpa merancang koordinatnya dulu! Tulis rencana struktur ke `scratch/blueprint.txt` berisi:
+   - Pemilihan mode visual paling stabil untuk konsep ini: **Pure 2D Flat Elevation** (paling bersih bila tanpa perspektif), **True 3D `Zdog` Isometric** *(WAJIB dipilih jika adegan isometrik memiliki bidang miring, objek berputar bebas, kartu/koin melayang, atau banyak sub-objek bertingkat)*, atau **`sortIsoBoxes` Canvas Isometric** (hanya untuk balok ortogonal non-intersecting murni).
+   - Daftar seluruh komponen & koordinat bounding box `[x0, x1, y0, y1, z0, z1]` (termasuk konfirmasi bahwa tidak ada dua benda padat yang saling menembus ruang 3D).
+   - Fase gerak (`0% -> 100%`) dan apakah memakai `drawSolidGroup` untuk *fade* agar nol X-ray.
+
+1. Tulis file script animasi `.js` bersih ke `scratch/anim_job.js` berisi fungsi `(ctx, t, opts, zdog, gsap) => { ... }` (gunakan koordinat kerja `1920x1080`, karena renderer otomatis melakukan *vector scaling* ke `3840x2160` 4K tajam!).
+2. **Wajib Uji Preview Keyframe + Close-Up `1920x1080` (~2 detik)**:
    ```bash
    node scripts/render_anim.mjs scratch/anim_job.js --preview scratch/preview.png --duration <DURASI_DARI_TXT>
    ```
-   Buka & inspeksi `scratch/preview.png` secara visual (`read_file` / visual check):
-   - Pastikan **semua 6 keyframe** tampil hidup, tidak kosong/putih, tidak terpotong batas kanvas (`0.08..0.93 H`), tidak ada bentuk penyok/garis spike, tidak ada *oval floor shadow*, tidak ada *corner brackets*, tidak ada bagian tumpang-tindih yang terlihat tembus pandang (X-ray ghosting) di keyframe akhir/outro (`t = 0.80..0.98`), **dan jika adegan bersifat Isometrik, pastikan tidak ada kotak/panel/ikon yang saling menembus atau salah tumpukan depan-belakang**.
-   - Jika `LOOP_TYPE: Seamless`, pastikan tampilan `t = 0.00s` dan mendekati `t = DURATION` menyatu mulus.
-   - Jika ada cacat, perbaiki `scratch/anim_job.js` dan `--preview` ulang sampai bersih!
+   Perintah ini menghasilkan **2 gambar sekaligus**: `scratch/preview.png` (6-panel contact sheet) **DAN `scratch/preview_hero.png` (close-up penuh `1920x1080`)**.
+   **Wajib buka & inspeksi KEDUA gambar tersebut secara visual** (`read_file` / visual check):
+   - Pastikan seluruh animasi hidup, tidak terpotong batas kanvas (`0.08..0.93 H`), tidak ada bentuk penyok/garis spike, tidak ada *oval floor shadow*, tidak ada *corner brackets*, tidak ada bagian bertumpuk yang tembus pandang (X-ray ghosting), **dan periksa di `preview_hero.png` (`1920x1080`) bahwa tidak ada satu pun kotak/kartu/ikon yang salah tumpukan atau saling menembus!**
+   - Jika `LOOP_TYPE: Seamless`, pastikan `t = 0.00s` dan `t = 0.98 * DURATION` menyatu mulus.
+   - Jika ada cacat sekecil apa pun, perbaiki `scratch/anim_job.js` dan ulangi `--preview` sampai lolos bersih!
 3. **Render Final 4K 60 FPS True-CBR (~70–80 MB)**:
    ```bash
    node scripts/render_anim.mjs scratch/anim_job.js --out output/<Nama_File>.mp4 --duration <DURASI_DARI_TXT> --fps 60 --width 3840 --height 2160 --target-mb 75
@@ -163,6 +170,24 @@ Whenever the concept uses **Isometric / 2.5D**:
      - Tombol, layar, dan ikon yang menempel pada permukaan suatu balok **wajib digambar di dalam callback render balok induknya tersebut** (bukan digambar terpisah belakangan), memakai matriks plane di bawah!
      - Objek melayang bebas di depan/atas (kartu, koin, drone, badge) tetap dimasukkan sebagai entri bounding box `[x0..x1, y0..y1, z0..z1]` yang ikut diurutkan oleh `sortIsoBoxes` (atau ditempatkan di `z0 > maxZ` bila di atas seluruh mesin), dan memakai orientasi `iso()` / `Zdog` yang konsisten.
    - **Hollow Cavities & Recesses (Slot, Tray, Screen Recess)**: Render dalam urutan oklusi 4 langkah ketat di atas blok slot-nya: **(a) Inner Back Walls $\rightarrow$ (b) Inner Floor $\rightarrow$ (c) Objek bergerak keluar-masuk dari DALAM slot $\rightarrow$ (d) Outer Front Rim/Lip LAST** agar objek terlihat muncul dari dalam lubang, bukan menempel di bibir depan!
+   - **PILIHAN UTAMA UNTUK ISOMETRIK KOMPLEKS (`Zdog` 3D True Isometric Depth-Sorting)**:
+     Jika adegan Isometrik memiliki bidang miring, kartu/koin/ikon melayang berputar, silinder, atau banyak komponen bertumpuk, **WAJIB utamakan memakai engine `Zdog` bawaan (`zdog`)** dibanding menggambar perspektif miring manual di 2D `ctx`! Pada `Zdog`, mesin otomatis menyortir kedalaman 3D tiap bentuk di setiap frame (tetap pastikan komponen tidak saling memotong volume):
+     ```js
+     const isoScene = new zdog.Anchor({
+       rotate: { x: -Math.atan(Math.SQRT1_2), y: Math.PI / 4 }, // Kamera Isometrik 30° sejati
+     });
+     // Catatan sumbu Zdog: -y adalah ATAS, +y adalah BAWAH, +x KANAN, +z DEPAN
+     new zdog.Box({
+       addTo: isoScene, width: 160, height: 36, depth: 200, stroke: false,
+       topFace: "#64748b", leftFace: "#475569", rightFace: "#334155"
+     });
+     // Komponen di atasnya cukup ditaruh pada translate: { y: -(36/2 + childH/2) }
+     isoScene.updateGraph();
+     ctx.save();
+     ctx.translate(cx, cy);
+     isoScene.renderGraphCanvas(ctx);
+     ctx.restore();
+     ```
 3. **3D-Space Pivot & Affine Isometric Plane Transform**:
    - Rotate around 3D pivot `(px, py, pz)` BEFORE calling `iso(x, y, z)`, OR apply affine plane matrix before `ctx.rotate(partAngle)`:
      - Top plane (XY): `ctx.transform(COS30, SIN30, -COS30, SIN30, p.x, p.y)`

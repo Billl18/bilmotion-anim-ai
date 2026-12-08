@@ -14,12 +14,12 @@ Setiap kali dipanggil, AI wajib memeriksa folder Google Drive **`Anim Code / Kon
 
 2. **Cabang B — Jika `Konsep Animasi` ADA file `.txt`**:
    - Ambil **HANYA 1 file `.txt` paling lama (FIFO)** dari **`Konsep Animasi`**.
-   - Baca & patuhi **`skill/code_animation.md`**.
-   - Tulis kode HTML5 2D Canvas ke file `.js` (mis. `scratch/anim_job.js`), jalankan preview keyframe:
+   - Baca & patuhi **`skill/code_animation.md`** (termasuk wajib buat **`scratch/blueprint.txt`** koordinat sebelum menulis kode!).
+   - Tulis kode animasi ke file `.js` (mis. `scratch/anim_job.js`), jalankan preview keyframe + close-up `1920x1080`:
      ```bash
      node scripts/render_anim.mjs scratch/anim_job.js --preview scratch/preview.png
      ```
-     Inspeksi visual `scratch/preview.png` lalu perbaiki kode bila ada cacat/clipping.
+     Inspeksi visual **KEDUA** file (`scratch/preview.png` dan `scratch/preview_hero.png`) lalu perbaiki kode bila ada cacat/tabrakan tumpukan/clipping.
    - Render video final **4K UHD (`3840x2160`), `60 FPS`, True CBR target `~70-80 MB`**:
      ```bash
      node scripts/render_anim.mjs scratch/anim_job.js --out output/<Judul>.mp4
