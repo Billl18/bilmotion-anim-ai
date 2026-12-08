@@ -21,7 +21,7 @@ Pilih **HANYA 1 file `.txt` paling lama (FIFO)**, bangun kode animasinya mengiku
    node scripts/render_anim.mjs scratch/anim_job.js --preview scratch/preview.png --duration <DURASI_DARI_TXT>
    ```
    Buka & inspeksi `scratch/preview.png` secara visual (`read_file` / visual check):
-   - Pastikan **semua 6 keyframe** tampil hidup, tidak kosong/putih, tidak terpotong batas kanvas (`0.08..0.93 H`), tidak ada bentuk penyok/garis spike, tidak ada *oval floor shadow*, dan tidak ada *corner brackets*.
+   - Pastikan **semua 6 keyframe** tampil hidup, tidak kosong/putih, tidak terpotong batas kanvas (`0.08..0.93 H`), tidak ada bentuk penyok/garis spike, tidak ada *oval floor shadow*, tidak ada *corner brackets*, **dan tidak ada bagian tumpang-tindih yang terlihat tembus pandang (X-ray ghosting) di keyframe akhir/outro (`t = 0.80..0.98`)**.
    - Jika `LOOP_TYPE: Seamless`, pastikan tampilan `t = 0.00s` dan mendekati `t = DURATION` menyatu mulus.
    - Jika ada cacat, perbaiki `scratch/anim_job.js` dan `--preview` ulang sampai bersih!
 3. **Render Final 4K 60 FPS True-CBR (~70–80 MB)**:
@@ -44,6 +44,9 @@ Focus on pristine **Flat Design** 2D HTML5 Canvas vector art running determinist
 - **STRICT PROHIBITIONS**:
   - **DILARANG KERAS** menggambar braket sudut (`┌ ┐ └ ┘`), garis reticle kamera, crosshairs, kisi-kisi kotak (*grid lines*), atau kertas milimeter di latar belakang!
   - **DILARANG KERAS** menggambar *oval ground drop shadow* di bawah objek!
+  - **DILARANG KERAS (ANTI-X-RAY / ANTI-TEMBUS PANDANG SAAT INTRO & OUTRO)**: **JANGAN PERNAH** memainkan `ctx.globalAlpha < 1` pada bagian-bagian objek padat yang saling bertumpuk (chassis, tutup, layar, tombol, blok isometrik, sisi atas/samping) baik saat *Intro* maupun *Outro* — apalagi dengan *delay* per bagian yang berbeda! Di Canvas 2D, komponen tumpang-tindih dengan `globalAlpha < 1` akan langsung terlihat **tembus pandang seperti X-ray** (garis/sudut di bawah atau di belakang menembus permukaan atas!).
+    - **Solusi Wajib Intro & Outro Solid (`globalAlpha = 1.0`)**: Biarkan seluruh objek solid tetap **100% opaque (`globalAlpha = 1.0`)**, lalu buat animasi masuk/keluarnya memakai **gerakan geometris murni**: *scale* (`0 -> 1 -> 0` dengan `back.out` / `back.in` di sekitar *pivot* utama), *slide* masuk-keluar tepi kanvas, retraksi/lipatan mekanis masuk ke dalam bodi induk, atau `ctx.clip()` *sweep/wipe*!
+    - *(Pengecualian darurat: jika seluruh scene memang harus fade serentak menjadi satu kesatuan utuh, wajib gambar seluruh objek `100% opaque` terlebih dulu ke offscreen buffer `opts._offCanvas`, lalu `ctx.drawImage(opts._offCanvas, 0, 0)` satu kali dengan `globalAlpha = sceneAlpha` — JANGAN pernah fade tiap shape di main `ctx`!)*
   - **DILARANG** menggambar anatomi wajah manusia realistis atau hewan! Fokus ke objek fisik, mesin, teknologi, ikonografi, arsitektur, flora, produk, dan elemen geometris.
 
 ### 2. Anti-Stutter & Silky-Smooth Motion Doctrine (Anti-Gerakan Patah)
