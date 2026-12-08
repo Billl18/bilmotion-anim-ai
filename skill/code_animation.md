@@ -21,7 +21,7 @@ Pilih **HANYA 1 file `.txt` paling lama (FIFO)**, bangun kode animasinya mengiku
    node scripts/render_anim.mjs scratch/anim_job.js --preview scratch/preview.png --duration <DURASI_DARI_TXT>
    ```
    Buka & inspeksi `scratch/preview.png` secara visual (`read_file` / visual check):
-   - Pastikan **semua 6 keyframe** tampil hidup, tidak kosong/putih, tidak terpotong batas kanvas (`0.08..0.93 H`), tidak ada bentuk penyok/garis spike, tidak ada *oval floor shadow*, tidak ada *corner brackets*, **dan tidak ada bagian tumpang-tindih yang terlihat tembus pandang (X-ray ghosting) di keyframe akhir/outro (`t = 0.80..0.98`)**.
+   - Pastikan **semua 6 keyframe** tampil hidup, tidak kosong/putih, tidak terpotong batas kanvas (`0.08..0.93 H`), tidak ada bentuk penyok/garis spike, tidak ada *oval floor shadow*, tidak ada *corner brackets*, tidak ada bagian tumpang-tindih yang terlihat tembus pandang (X-ray ghosting) di keyframe akhir/outro (`t = 0.80..0.98`), **dan jika adegan bersifat Isometrik, pastikan tidak ada kotak/panel/ikon yang saling menembus atau salah tumpukan depan-belakang**.
    - Jika `LOOP_TYPE: Seamless`, pastikan tampilan `t = 0.00s` dan mendekati `t = DURATION` menyatu mulus.
    - Jika ada cacat, perbaiki `scratch/anim_job.js` dan `--preview` ulang sampai bersih!
 3. **Render Final 4K 60 FPS True-CBR (~70–80 MB)**:
@@ -136,9 +136,33 @@ Whenever the concept uses **Isometric / 2.5D**:
    });
    ```
    Seal face seams with `ctx.strokeStyle = faceColor; ctx.lineWidth = 0.75; ctx.lineJoin = "round"; ctx.stroke();`.
-2. **Painter's Algorithm & Depth Sorting**:
-   - Sort multi-block components each frame by `depth = a.x + a.y + a.z` from smallest (back/bottom) to largest (front/top).
-   - Hollow cavities: render `(a) Inner Back Walls -> (b) Inner Floor -> (c) Moving Internal Objects -> (d) Outer Front Rim LAST`.
+2. **Zero-Intersection & Exact Topological Painter's Algorithm (`sortIsoBoxes`) — UNIVERSAL ANTI-SALAH TUMPUKAN**:
+   - **DILARANG KERAS** mengurutkan balok isometrik memakai centroid `x + y + z` atau `Array.sort((a, b) => (a.x + a.y + a.z) - ...)`! Rumus skalar tersebut **RUSAK** apabila ukuran antar-balok berbeda (misal alas lebar vs menara belakang kecil di atasnya: alas bisa tergambar belakangan menimpa menara!).
+   - **Aturan Wajib Non-Intersecting AABB**: Pecah objek isometrik menjadi balok-balok berbatas pas `[x0, x1, y0, y1, z0, z1]` yang **TIDAK pernah saling menembus volume 3D** (mis. balok di atas duduk tepat di `partB.z0 = partA.z1`, balok depan di `partC.x0 = partB.x1`).
+   - **Fungsi Sortir Topologis Wajib (`sortIsoBoxes`)**: Setiap frame, urutkan semua balok/komponen AABB lewat teorema sumbu pemisah ortografis berikut sebelum menggambar:
+     ```js
+     const sortIsoBoxes = (boxes) => {
+       const eps = 1e-4;
+       // A wajib digambar sebelum B jika A di belakang B min. 1 sumbu & B tidak di belakang A di sumbu mana pun
+       const behind = (a, b) =>
+         (a.x1 <= b.x0 + eps || a.y1 <= b.y0 + eps || a.z1 <= b.z0 + eps) &&
+         !(b.x1 <= a.x0 + eps || b.y1 <= a.y0 + eps || b.z1 <= a.z0 + eps);
+       const n = boxes.length, vis = new Array(n).fill(0), out = [];
+       const visit = (i) => {
+         if (vis[i]) return;
+         vis[i] = 1;
+         for (let j = 0; j < n; j++) if (i !== j && behind(boxes[j], boxes[i])) visit(j);
+         vis[i] = 2;
+         out.push(boxes[i]);
+       };
+       for (let i = 0; i < n; i++) visit(i);
+       return out;
+     };
+     ```
+   - **Detail Permukaan & Elemen Melayang**:
+     - Tombol, layar, dan ikon yang menempel pada permukaan suatu balok **wajib digambar di dalam callback render balok induknya tersebut** (bukan digambar terpisah belakangan), memakai matriks plane di bawah!
+     - Objek melayang bebas di depan/atas (kartu, koin, drone, badge) tetap dimasukkan sebagai entri bounding box `[x0..x1, y0..y1, z0..z1]` yang ikut diurutkan oleh `sortIsoBoxes` (atau ditempatkan di `z0 > maxZ` bila di atas seluruh mesin), dan memakai orientasi `iso()` / `Zdog` yang konsisten.
+   - **Hollow Cavities & Recesses (Slot, Tray, Screen Recess)**: Render dalam urutan oklusi 4 langkah ketat di atas blok slot-nya: **(a) Inner Back Walls $\rightarrow$ (b) Inner Floor $\rightarrow$ (c) Objek bergerak keluar-masuk dari DALAM slot $\rightarrow$ (d) Outer Front Rim/Lip LAST** agar objek terlihat muncul dari dalam lubang, bukan menempel di bibir depan!
 3. **3D-Space Pivot & Affine Isometric Plane Transform**:
    - Rotate around 3D pivot `(px, py, pz)` BEFORE calling `iso(x, y, z)`, OR apply affine plane matrix before `ctx.rotate(partAngle)`:
      - Top plane (XY): `ctx.transform(COS30, SIN30, -COS30, SIN30, p.x, p.y)`
