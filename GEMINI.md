@@ -1,0 +1,33 @@
+# BilMotion Animation Engine & Skills Workspace
+
+Repository ini menyediakan **Headless 4K 60fps Flat-Design Animation Renderer + Skills** untuk produksi animasi microstock secara otomatis di **Gemini Web App Mode "Tugas"** (lintas akun Google).
+
+## Alur Percabangan Otomatis (`Anim Code`)
+
+Setiap kali dipanggil, AI wajib memeriksa folder Google Drive **`Anim Code / Konsep Animasi`** melalui integrasi resmi Google Drive:
+
+1. **Cabang A — Jika `Konsep Animasi` KOSONG (tidak ada file `.txt`)**:
+   - **HANYA jalankan Mode Pembuatan Konsep** (`skill/concept_generator.md`) — JANGAN menulis kode animasi atau merender video di run ini!
+   - Cek hari hari ini sesuai **WIB (Asia/Jakarta, UTC+7)**.
+   - Cek daftar nama file di **`Anim Code / Sudah di Eksekusi`** khusus awalan **`Mesin_<Hari>_`** untuk menghindari konsep duplikat.
+   - Buat tepat **5 konsep animasi berbeda** bertema hari ini, simpan sebagai **5 file `.txt`** terpisah di **`Anim Code / Konsep Animasi`** dengan nama `Mesin_<Hari>_<Nama_Konsep_Singkat>.txt`.
+
+2. **Cabang B — Jika `Konsep Animasi` ADA file `.txt`**:
+   - Ambil **HANYA 1 file `.txt` paling lama (FIFO)** dari **`Konsep Animasi`**.
+   - Baca & patuhi **`skill/code_animation.md`**.
+   - Tulis kode HTML5 2D Canvas ke file `.js` (mis. `scratch/anim_job.js`), jalankan preview keyframe:
+     ```bash
+     node scripts/render_anim.mjs scratch/anim_job.js --preview scratch/preview.png
+     ```
+     Inspeksi visual `scratch/preview.png` lalu perbaiki kode bila ada cacat/clipping.
+   - Render video final **4K UHD (`3840x2160`), `60 FPS`, True CBR target `~70-80 MB`**:
+     ```bash
+     node scripts/render_anim.mjs scratch/anim_job.js --out output/<Judul>.mp4
+     ```
+   - **Kirimkan hasil video `.mp4` langsung di chat** (JANGAN unggah file video besar ke Google Drive agar tidak timeout!).
+   - Setelah video berhasil dibuat dan siap dikirim, **pindahkan** file `.txt` yang barusan dikerjakan dari `Konsep Animasi` ke **`Sudah di Eksekusi`**.
+
+## Aturan Eksekusi Aman (Anti Pop-up Konfirmasi)
+- **DILARANG** menjalankan `python3 -c`, `bash -c`, `eval`, atau command shell bertumpuk.
+- Selalu tulis script `.js` terlebih dahulu lalu jalankan melalui `node scripts/render_anim.mjs ...`.
+- Jika `node_modules` belum terpasang di sandbox baru, `scripts/render_anim.mjs` atau `bash scripts/setup.sh` akan memasang `@napi-rs/canvas` + `@ffmpeg-installer/ffmpeg` secara otomatis (tanpa compile C++ berat).
