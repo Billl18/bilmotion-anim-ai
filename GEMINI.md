@@ -7,7 +7,7 @@ Repository ini menyediakan **Headless 4K 60fps Flat-Design Animation Renderer + 
 Setiap kali dipanggil, AI wajib memeriksa folder Google Drive melalui integrasi resmi Google Drive dengan aturan **Auto-Create Tanpa Duplikat**:
 0. **Pastikan Struktur Folder Drive Tersedia**:
    - Cari folder **`Anim Code`** di Google Drive. Jika **belum ada**, buat dulu; jika **sudah ada**, langsung gunakan (**JANGAN** buat duplikat).
-   - Di dalam **`Anim Code`**, pastikan ada subfolder **`Konsep Animasi`** dan **`Sudah di Eksekusi`** (cek dulu: **buat otomatis hanya folder yang belum ada**, bila sudah ada **jangan dibuat lagi**).
+   - Di dalam **`Anim Code`**, pastikan ada subfolder **`Konsep Animasi`**, **`Hasil Animasi`**, dan **`Sudah di Eksekusi`** (cek dulu: **buat otomatis hanya folder yang belum ada**, bila sudah ada **jangan dibuat lagi**).
 
 Setelah folder dipastikan ada, periksa **`Anim Code / Konsep Animasi`**:
 
@@ -25,14 +25,15 @@ Setelah folder dipastikan ada, periksa **`Anim Code / Konsep Animasi`**:
      node scripts/render_anim.mjs scratch/anim_job.js --preview scratch/preview.png
      ```
      Inspeksi visual **KEDUA** file (`scratch/preview.png` dan `scratch/preview_hero.png`) lalu perbaiki kode bila ada cacat/tabrakan tumpukan/clipping.
-   - Render video final **4K UHD (`3840x2160`), `60 FPS`, True CBR target `~70-80 MB`**:
+   - Render video final **4K UHD (`3840x2160`), `60 FPS`, True CBR target `~70-80 MB`** langsung ke folder projek **`output/<Judul>/<Judul>.mp4`** dan sertakan thumbnail preview bersih **`output/<Judul>/thumbnail_<Judul>.png`** (dengan `--hero-preview output/<Judul>/thumbnail_<Judul>.png`):
      ```bash
-     node scripts/render_anim.mjs scratch/anim_job.js --out output/<Judul>.mp4
+     node scripts/render_anim.mjs scratch/anim_job.js --out output/<Judul>/<Judul>.mp4 --hero-preview output/<Judul>/thumbnail_<Judul>.png
      ```
-   - **Kirimkan hasil video `.mp4` langsung di chat** (JANGAN unggah file video besar ke Google Drive agar tidak timeout!).
-   - Setelah video berhasil dibuat dan siap dikirim, **pindahkan** file `.txt` yang barusan dikerjakan dari `Konsep Animasi` ke **`Sudah di Eksekusi`**.
+   - Kemas folder output ke **`output/<Judul>.zip`** via `python3 scripts/pack_output.py output/<Judul>` (langsung berisi `File Asli/<Judul>.mp4` & `Thumbnail/thumbnail_<Judul>.png` tanpa folder pembungkus ekstra!).
+   - Hitung tanggal hari ini **WIB (`UTC+7`)** berformat **`<Hari>, DD-MM-YYYY`**: di dalam **`Anim Code / Hasil Animasi`**, cek/buat folder `<Hari>, DD-MM-YYYY` lalu unggah **`<Judul>.zip`** ke sana *(jika upload video ~75 MB gagal/timeout karena jaringan, laporkan jujur dan pastikan `.zip` tetap terkirim di chat!)*.
+   - Setelah `.zip` berhasil dibuat, **pindahkan** file `.txt` yang barusan dikerjakan dari `Konsep Animasi` ke **`Sudah di Eksekusi`** dan **kirimkan `<Judul>.zip` di chat**.
 
 ## Aturan Eksekusi Aman (Anti Pop-up Konfirmasi)
-- **DILARANG** menjalankan `python3 -c`, `bash -c`, `eval`, atau command shell bertumpuk.
-- Selalu tulis script `.js` terlebih dahulu lalu jalankan melalui `node scripts/render_anim.mjs ...`.
+- **DILARANG** menjalankan `python3 -c`, `bash -c`, `eval`, `cp`/`mv` atau command multi-baris / bertumpuk (`&&`, `;`).
+- Selalu tulis script `.js` terlebih dahulu lalu jalankan satu baris melalui `node scripts/render_anim.mjs ...` & `python3 scripts/pack_output.py ...`.
 - Jika `node_modules` belum terpasang di sandbox baru, `scripts/render_anim.mjs` atau `bash scripts/setup.sh` akan memasang `@napi-rs/canvas` + `@ffmpeg-installer/ffmpeg` secara otomatis (tanpa compile C++ berat).
