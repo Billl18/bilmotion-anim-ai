@@ -4,7 +4,12 @@ Repository ini menyediakan **Headless 4K 60fps Flat-Design Animation Renderer + 
 
 ## Alur Percabangan Otomatis (`Anim Code`)
 
-Setiap kali dipanggil, AI wajib memeriksa folder Google Drive **`Anim Code / Konsep Animasi`** melalui integrasi resmi Google Drive:
+Setiap kali dipanggil, AI wajib memeriksa folder Google Drive melalui integrasi resmi Google Drive dengan aturan **Auto-Create Tanpa Duplikat**:
+0. **Pastikan Struktur Folder Drive Tersedia**:
+   - Cari folder **`Anim Code`** di Google Drive. Jika **belum ada**, buat dulu; jika **sudah ada**, langsung gunakan (**JANGAN** buat duplikat).
+   - Di dalam **`Anim Code`**, pastikan ada subfolder **`Konsep Animasi`** dan **`Sudah di Eksekusi`** (cek dulu: **buat otomatis hanya folder yang belum ada**, bila sudah ada **jangan dibuat lagi**).
+
+Setelah folder dipastikan ada, periksa **`Anim Code / Konsep Animasi`**:
 
 1. **Cabang A — Jika `Konsep Animasi` KOSONG (tidak ada file `.txt`)**:
    - **HANYA jalankan Mode Pembuatan Konsep** (`skill/concept_generator.md`) — JANGAN menulis kode animasi atau merender video di run ini!
