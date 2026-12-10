@@ -38,16 +38,12 @@ jobs:
           // [LOOP: true]
           function render(ctx, t, opts, Zdog, gsap, zdog, T, bm) {
             const scene = new bm.SvgScene(1920, 1080).greenscreen('#00FF00');
-            const pose = bm.sequence(
-              { x: 420, y: 540, rot: -12, scale: 1 },
-              [
-                { duration: 1.0, track: { prependStart: true, points: [[720, 320], [1160, 420], [1480, 540]], orientToTangent: true, applyBank: true, maxBankDeg: 14 }, ease: 'inOutSine' },
-                { duration: 1.0, track: { prependStart: true, points: [[1160, 740], [720, 680], [420, 540]], orientToTangent: true, applyBank: true, maxBankDeg: 14 }, ease: 'inOutSine' },
-              ],
-              t,
-              { loop: true }
+            const pose = bm.steeringTrack(
+              [[520, 400], [960, 240], [1400, 400], [1400, 680], [960, 840], [520, 680]],
+              t / 2.0,
+              { closed: true, orientToTangent: true, applyBank: true, maxBankDeg: 14 }
             );
-            const ship = scene.layer('Hero_Ship', { x: pose.x, y: pose.y, rot: pose.rot, opacity: 0.92 });
+            const ship = scene.layer('Hero_Ship', { x: pose.x, y: pose.y, rot: pose.rot + pose.bankDeg, opacity: 1 });
             ship.roundedPoly([[-90, -45], [110, 0], [-90, 45], [-55, 0]], 8, {
               fill: '#2563eb',
               stroke: '#ffffff',
