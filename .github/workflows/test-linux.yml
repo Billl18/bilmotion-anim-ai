@@ -1,0 +1,73 @@
+name: Verify BilMotion SVG & Physics Linux Pipeline
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Setup Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install dependencies (setup.sh)
+        run: bash scripts/setup.sh
+
+      - name: Run Engine, Auditor, Preview, MP4 Encode & Packager Verification
+        run: |
+          mkdir -p scratch output/TestCutout
+
+          cat << 'EOF' > scratch/ci_cutout.js
+          // [OBJECT: Test_CI_Cutout]
+          // [CATEGORY: cutout_greenscreen]
+          // [DURATION: 2.0]
+          // [LOOP: true]
+          function render(ctx, t, opts, Zdog, gsap, zdog, T, bm) {
+            const scene = new bm.SvgScene(1920, 1080).greenscreen('#00FF00');
+            const pose = bm.sequence(
+              { x: 420, y: 540, rot: -12, scale: 1 },
+              [
+                { duration: 1.0, track: { prependStart: true, points: [[720, 320], [1160, 420], [1480, 540]], orientToTangent: true, applyBank: true, maxBankDeg: 14 }, ease: 'inOutSine' },
+                { duration: 1.0, track: { prependStart: true, points: [[1160, 740], [720, 680], [420, 540]], orientToTangent: true, applyBank: true, maxBankDeg: 14 }, ease: 'inOutSine' },
+              ],
+              t,
+              { loop: true }
+            );
+            const ship = scene.layer('Hero_Ship', { x: pose.x, y: pose.y, rot: pose.rot, opacity: 0.92 });
+            ship.roundedPoly([[-90, -45], [110, 0], [-90, 45], [-55, 0]], 8, {
+              fill: '#2563eb',
+              stroke: '#ffffff',
+              strokeWidth: 6,
+              paintOrder: 'stroke fill',
+            });
+            ship.circle(15, 0, 18, { fill: '#facc15' });
+            scene.render(ctx);
+          }
+          EOF
+
+          node scripts/audit_anim.mjs scratch/ci_cutout.js --samples 60 --strict --report scratch/ci_audit.json
+          node scripts/render_anim.mjs scratch/ci_cutout.js --preview scratch/ci_preview.png --hero-preview scratch/ci_hero.png --export-svg scratch/ci_frame.svg
+          test -f scratch/ci_preview.png
+          test -f scratch/ci_hero.png
+          grep -q '<g id="Hero_Ship"' scratch/ci_frame.svg
+
+          node scripts/render_anim.mjs scratch/ci_cutout.js --out output/TestCutout/TestCutout.mp4 --hero-preview output/TestCutout/thumbnail_TestCutout.png --width 640 --height 360 --fps 24 --duration 1.5 --target-mb 1
+          test -f output/TestCutout/TestCutout.mp4
+          test -f output/TestCutout/thumbnail_TestCutout.png
+
+          python3 scripts/pack_output.py output/TestCutout
+          python3 -c "import zipfile; z=zipfile.ZipFile('output/TestCutout.zip'); names=sorted(z.namelist()); print(names); assert names==['File Asli/TestCutout.mp4','Thumbnail/thumbnail_TestCutout.png']"

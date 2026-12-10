@@ -5,7 +5,8 @@
   "type": "module",
   "description": "Headless 4K 60fps True-CBR 2D Procedural Animation Engine & Skills for BilMotion-style Microstock Production",
   "scripts": {
-    "render": "node scripts/render_anim.mjs"
+    "render": "node scripts/render_anim.mjs",
+    "audit": "node scripts/audit_anim.mjs"
   },
   "dependencies": {
     "@ffmpeg-installer/ffmpeg": "^1.1.0",

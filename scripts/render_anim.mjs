@@ -13,6 +13,7 @@ import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { applyCanvasPolyfills } from '../engine/canvasPolyfills.mjs';
 import { normalizeAnimationCode, extractScriptMetadata } from '../engine/codeNormalizer.mjs';
+import { bm, SvgScene, installBilMotionGlobals } from '../engine/bilmotion.mjs';
 
 const require = createRequire(import.meta.url);
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -23,6 +24,7 @@ function parseArgs(argv) {
     script: null,
     preview: null,
     heroPreview: null,
+    exportSvg: null,
     heroFrac: 0.5,
     out: null,
     width: 3840,
@@ -47,6 +49,7 @@ function parseArgs(argv) {
       if (next && !next.startsWith('--')) { args.heroPreview = next; i++; }
       else { args.heroPreview = 'scratch/preview_hero.png'; }
     } else if (a === '--hero-time') { args.heroFrac = parseFloat(argv[++i]); }
+    else if (a === '--export-svg') { args.exportSvg = argv[++i] || 'scratch/frame.svg'; }
     else if (a === '--out') { args.out = argv[++i]; }
     else if (a === '--width') { args.width = parseInt(argv[++i], 10); }
     else if (a === '--height') { args.height = parseInt(argv[++i], 10); }
@@ -120,11 +123,11 @@ function loadVendorEngines() {
   return { Zdog: globalThis.Zdog, gsap: globalThis.gsap };
 }
 
-function compileScript(rawCode) {
+export function compileScript(rawCode) {
   const cleanScript = normalizeAnimationCode(rawCode);
   let renderFn;
   try {
-    renderFn = new Function('ctx', 't', 'opts', 'Zdog', 'gsap', 'zdog', 'T', cleanScript);
+    renderFn = new Function('ctx', 't', 'opts', 'Zdog', 'gsap', 'zdog', 'T', 'bm', 'SvgScene', cleanScript);
   } catch (err) {
     const trimmed = rawCode.trim().replace(/;+$/, '');
     const expr = (0, eval)('(' + trimmed + ')');
@@ -134,11 +137,11 @@ function compileScript(rawCode) {
   let innerFn = null;
   return (ctx, t, opts, Zdog, gsap) => {
     globalThis.T = t;
-    if (innerFn) return innerFn(ctx, t, opts, Zdog, gsap, Zdog, t);
-    const res = renderFn(ctx, t, opts, Zdog, gsap, Zdog, t);
+    if (innerFn) return innerFn(ctx, t, opts, Zdog, gsap, Zdog, t, bm, SvgScene);
+    const res = renderFn(ctx, t, opts, Zdog, gsap, Zdog, t, bm, SvgScene);
     if (typeof res === 'function') {
       innerFn = res;
-      return innerFn(ctx, t, opts, Zdog, gsap, Zdog, t);
+      return innerFn(ctx, t, opts, Zdog, gsap, Zdog, t, bm, SvgScene);
     }
     return res;
   };
@@ -170,6 +173,7 @@ async function main() {
   const CanvasCtxProto = Object.getPrototypeOf(createCanvas(1, 1).getContext('2d'));
   globalThis.Path2D = Path2D;
   applyCanvasPolyfills(CanvasCtxProto, Path2D?.prototype);
+  installBilMotionGlobals(globalThis);
   const { Zdog, gsap } = loadVendorEngines();
 
   const rawCode = fs.readFileSync(scriptPath, 'utf8');
@@ -182,7 +186,14 @@ async function main() {
   const baseHeight = args.baseHeight || meta.height || 1080;
 
   const executeRender = compileScript(rawCode);
-  const scriptOpts = { width: baseWidth, height: baseHeight, duration };
+  const scriptOpts = {
+    width: baseWidth,
+    height: baseHeight,
+    duration,
+    category: meta.category || 'full_footage',
+    bm,
+    SvgScene,
+  };
 
   if (args.preview || args.heroPreview) {
     if (args.preview) {
@@ -255,7 +266,25 @@ async function main() {
     hCtx.restore();
     fs.writeFileSync(heroOut, heroCanvas.toBuffer('image/png'));
     console.log(`[hero-preview] Full-HD hero frame (t=${heroT.toFixed(2)}s) written: ${heroOut} (${heroW}x${heroH})`);
-    return;
+    if (args.exportSvg && hCtx.__bmScene && typeof hCtx.__bmScene.toSVG === 'function') {
+      const svgPath = path.resolve(args.exportSvg);
+      fs.mkdirSync(path.dirname(svgPath), { recursive: true });
+      fs.writeFileSync(svgPath, hCtx.__bmScene.toSVG(), 'utf8');
+      console.log(`[export-svg] Vector snapshot written: ${svgPath}`);
+    }
+    if (!args.out) return;
+  } else if (args.exportSvg) {
+    const svgCanvas = createCanvas(baseWidth, baseHeight);
+    const sCtx = svgCanvas.getContext('2d');
+    const heroT = Math.max(0, Math.min(1, args.heroFrac)) * duration;
+    executeRender(sCtx, heroT, scriptOpts, Zdog, gsap);
+    if (sCtx.__bmScene && typeof sCtx.__bmScene.toSVG === 'function') {
+      const svgPath = path.resolve(args.exportSvg);
+      fs.mkdirSync(path.dirname(svgPath), { recursive: true });
+      fs.writeFileSync(svgPath, sCtx.__bmScene.toSVG(), 'utf8');
+      console.log(`[export-svg] Vector snapshot written: ${svgPath}`);
+    }
+    if (!args.out) return;
   }
 
   const outPath = path.resolve(args.out || `output/render_${width}x${height}_${duration}s.mp4`);

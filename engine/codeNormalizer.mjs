@@ -52,14 +52,6 @@ export function normalizeAnimationCode(code) {
     res = res.replace(/(?:^|\n)\s*(?:const|let|var)\s+opts\s*=\s*[^;\n]+;?/gi, '\n// (opts parameter is already in scope)\n');
     res = res.replace(/(?:\/\*|\/\/)\s*\[OBJECT:\s*(?:Bayangan(?:\s*(?:Lantai|Bawah|Objek|Tanah|Dasar|Alas|Kartu|Lonjong|Elips))?|Ground\s*(?:Drop\s*)?(?:Oval\s*)?Shadow|Floor\s*(?:Drop\s*)?(?:Oval\s*)?Shadow|Drop\s*Shadow|Base\s*Shadow|Oval\s*Shadow|Shadow\s*Ellipse)[^\]]*\]\s*(?:\*\/)?[\s\S]*?(?=(?:\/\*|\/\/)\s*\[OBJECT:|$)/gi, '');
 
-    if (/\bT\b/.test(res) && !/(?:const|let|var|function)\s+T\b/.test(res)) {
-      const fnHeaderMatch = res.match(/^([\s\S]*?(?:=>|function\s*\([^)]*\))\s*\{)/);
-      if (fnHeaderMatch) {
-        res = res.slice(0, fnHeaderMatch[0].length) + '\n  const T = typeof t !== "undefined" ? t : 0;\n' + res.slice(fnHeaderMatch[0].length);
-      } else {
-        res = 'const T = typeof t !== "undefined" ? t : 0;\n' + res;
-      }
-    }
     return res;
   };
 
@@ -131,6 +123,15 @@ export function extractScriptMetadata(code) {
   if (dimTagMatch) {
     meta.width = parseInt(dimTagMatch[1], 10);
     meta.height = parseInt(dimTagMatch[2], 10);
+  }
+
+  const catMatch = code.match(/(?:\/\*|\/\/)\s*\[CATEGORY:\s*([^\]\r\n]+)\]/i);
+  if (catMatch?.[1]) meta.category = catMatch[1].trim().toLowerCase();
+
+  const loopMatch = code.match(/(?:\/\*|\/\/)\s*\[LOOP(?:\s*:\s*([^\]\r\n]+))?\]/i);
+  if (loopMatch) {
+    const val = loopMatch[1]?.trim().toLowerCase();
+    meta.loop = val === undefined || val === 'true' || val === 'yes' || val === '1';
   }
   return meta;
 }
