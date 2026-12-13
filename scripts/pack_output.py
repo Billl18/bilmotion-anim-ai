@@ -43,8 +43,6 @@ def pack_folder(src_dir: Path, zip_path: Path) -> list[str]:
         raise ValueError(
             f"Folder 'File Asli' wajib berisi TEPAT 1 file master, ditemukan {len(masters)}: {names}"
         )
-    if not thumbs:
-        raise ValueError(f"Tidak ditemukan gambar thumbnail (.png/.jpg) di {src_dir}")
 
     entries: list[str] = []
     used_arcs: set[str] = set()

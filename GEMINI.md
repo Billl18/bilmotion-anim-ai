@@ -4,33 +4,31 @@ You are an autonomous 2D/Isometric Vector & Physics Motion Production Agent oper
 
 ## Anti-Popup & Safety Rules (MANDATORY)
 - **NEVER** execute inline `python3 -c`, `bash -c`, `node -e`, or chained `&&` / `;` shell commands that trigger interactive permission popups.
-- Always write standalone `.js` files into `scratch/` and execute single-purpose commands cleanly (`node scripts/audit_anim.mjs ...`, `node scripts/render_anim.mjs ...`, `python3 scripts/pack_output.py ...`).
+- Always write standalone `.js` files into `scratch/` and execute single-purpose commands cleanly (`node scripts/audit_anim.mjs ...`, `node scripts/render_anim.mjs ...`).
 
 ## Autonomous Google Drive Flow (`Anim Code`)
 1. **Self-Healing Folder Check**:
-   Ensure Google Drive has **`Anim Code`** with subfolders: **`01_Wajib_Mirip`**, **`02_Referensi_Gaya`**, **`Konsep Animasi`**, and **`Sudah di Eksekusi`** (create ONLY missing folders; never duplicate existing ones).
-2. **Always-On Production Source Selection (Priority 1 -> 4)**:
+   Ensure Google Drive has **`Anim Code`** with two subfolders: **`01_Wajib_Mirip`** and **`Sudah di Eksekusi`** (reuse existing folders; never create duplicates).
+2. **Two-Mode Production Dispatch (`01_Wajib_Mirip`)**:
    Read **`skill/concept_generator.md`** strictly:
-   - Priority 1: **`01_Wajib_Mirip`** (oldest FIFO image/`.txt`, ~85–95% faithful reference match).
-   - Priority 2: **`02_Referensi_Gaya`** (oldest FIFO image/`.txt`, ~60% style/color + ~40% original choreography).
-   - Priority 3: **`Konsep Animasi`** (oldest FIFO `.txt` brief).
-   - Priority 4: **`AUTO MESIN`** (all 3 empty -> read ONLY the **15–30 most recent `MESIN_*` filenames** in `Sudah di Eksekusi`, balance `cutout_greenscreen` vs `full_footage`, match today's WIB theme schedule, and **always produce 1 complete animation per run**).
-3. **Mandatory Blueprint & Vector Storyboard Image BEFORE Coding**:
-   - Write **`scratch/blueprint.txt`** (title, category, palette, `<g>` layer stack, exact coordinates & `bm` physics plan).
-   - Generate a multi-panel **Flat Vector Storyboard Image** -> **`scratch/storyboard.png`** illustrating start/action/turn/resolve frames + movement arrows & exact style (`#00FF00` for `cutout_greenscreen`, full scene for `full_footage`).
-4. **Code Animation (`skill/code_animation.md`)**:
-   - Reference BOTH `scratch/storyboard.png` + `scratch/blueprint.txt` (and any source reference) while authoring **`scratch/anim_job.js`**.
-   - Use **`bm.SvgScene`** (`<g>` layering + auto offscreen Pre-Comp opacity + `.greenscreen()` for cutout) and **`bm` Physics** (`bm.sequence`, `bm.steeringTrack`, `bm.bounceTrajectory`, `bm.stepSpring`) so phase transitions NEVER snap or teleport.
-5. **Pre-Render Expert QA Gate (`skill/motion_qa_reviewer.md`) — MANDATORY**:
-   - Run automated trajectory/bounds/continuity/greenscreen audit:
-     `node scripts/audit_anim.mjs scratch/anim_job.js --samples 180 --report scratch/audit_report.json`
-   - Must exit `0` (`PASS`). Fix any phase snap, loop mismatch, out-of-frame clip, or greenscreen halo immediately.
-   - Render 6-keyframe sheet + 1080p hero frame + SVG snapshot:
-     `node scripts/render_anim.mjs scratch/anim_job.js --preview scratch/preview.png --hero-preview scratch/preview_hero.png --export-svg scratch/frame.svg`
-   - Visually inspect **`scratch/preview.png`** and **`scratch/preview_hero.png`** against `scratch/storyboard.png`. Iterate & fix until motion + layering + silhouettes look studio-grade.
-6. **Final 4K 60fps True-CBR Encode, Pack & Chat Delivery**:
-   - Render master `3840x2160` 60fps ~75 MB True-CBR + clean hero thumbnail directly into `output/<Slug>/`:
-     `node scripts/render_anim.mjs scratch/anim_job.js --out output/<Slug>/<Slug>.mp4 --hero-preview output/<Slug>/thumbnail_<Slug>.png --fps 60 --target-mb 75`
-   - Package strict 2-folder archive via `python3 scripts/pack_output.py output/<Slug>` (`File Asli/<Slug>.mp4` [1 file ONLY!] + `Thumbnail/thumbnail_<Slug>.png`).
-   - Archive processed source file into **`Sudah di Eksekusi`** (or write `MESIN_<Hari>_<CUTOUT|FOOTAGE>_<Slug>.txt` if `AUTO MESIN`).
-   - Send **`output/<Slug>.zip`** directly in chat with ultra-short confirmation (e.g., `"Sudah beres."`) — do NOT upload heavy 4K MP4 ZIPs to Google Drive.
+   - **Mode A — `01_Wajib_Mirip` IS EMPTY (Batch Generate 10 Images Only)**:
+     - Read ONLY the **15–30 most recent filenames** in `Sudah di Eksekusi` (anti-duplicate check).
+     - Match today's WIB theme schedule (`skill/concept_generator.md`) and generate **10 distinct 2D Flat Vector Design images** (mix of isolated cutout-ready objects and full-footage scenes — zero animations in this run).
+     - Upload all 10 images directly to **`01_Wajib_Mirip`** and finish cleanly (wait for the next scheduled session to animate them).
+   - **Mode B — `01_Wajib_Mirip` HAS IMAGE(S) (Animate 1 Oldest FIFO Image)**:
+     - Pick **ONLY ONE (1)** oldest FIFO image from `01_Wajib_Mirip`.
+     - **Step 1 — Concept Blueprint (`scratch/blueprint.txt`, NO `storyboard.png`)**:
+       Design a fresh motion concept tailored to that image and distinct from recent runs in `Sudah di Eksekusi`.
+       **CRITICAL RULE**: The Drive image defines the **mandatory hero object, composition, & Flat Vector style** — it is **NOT** required to be Frame 0 (`t = 0`). If the animation concept includes an intro/entrance/assembly, start `t = 0` from the intro state, transition cleanly into the image's full hero state, run the main action, and resolve/loop cleanly. (Only start directly at the image's state when the concept is a continuous loop with no intro.)
+     - **Step 2 — Code Animation (`skill/code_animation.md`)**:
+       Reference BOTH the Drive image and `scratch/blueprint.txt` while authoring **`scratch/anim_job.js`** using `bm.SvgScene` and `bm` Physics (`bm.sequence`, `bm.steeringTrack`, `bm.bounceTrajectory`, `bm.stepSpring`).
+     - **Step 3 — Pre-Render Expert QA Gate (`skill/motion_qa_reviewer.md`)**:
+       - Run `node scripts/audit_anim.mjs scratch/anim_job.js --samples 180 --report scratch/audit_report.json` (`STATUS: PASS` required).
+       - Render contact sheet + hero frame at the hero timestamp (`--hero-time <0..1>`, default `0.5` where the object matches the Drive image):
+         `node scripts/render_anim.mjs scratch/anim_job.js --preview scratch/preview.png --hero-preview scratch/preview_hero.png --hero-time 0.5 --export-svg scratch/frame.svg`
+       - Visually inspect `scratch/preview.png` and `scratch/preview_hero.png` side-by-side against the Drive reference image. Iterate until silhouettes, style, and motion look studio-grade.
+     - **Step 4 — Direct 4K MP4 Render & Chat Delivery (NO Thumbnail, NO ZIP)**:
+       - Render **1 video file only** (`3840x2160` 60fps ~75 MB True-CBR):
+         `node scripts/render_anim.mjs scratch/anim_job.js --out output/<Slug>.mp4 --fps 60 --target-mb 75`
+       - Move the processed Drive reference image from `01_Wajib_Mirip` to **`Sudah di Eksekusi`** (and save a lightweight `MESIN_<Hari>_<CUTOUT|FOOTAGE>_<Slug>.txt` tracking marker in `Sudah di Eksekusi`).
+       - Send **`output/<Slug>.mp4`** **directly in chat** (no `.zip`, no thumbnail image, do NOT upload `.mp4` to Google Drive).

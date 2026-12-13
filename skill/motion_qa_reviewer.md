@@ -25,16 +25,15 @@ If **`STATUS: FAIL`** — fix `scratch/anim_job.js` immediately and re-run Stage
 ---
 
 ## Stage B: Multi-Frame Contact Sheet + Hero 1080p + SVG Inspection
-Generate full visual diagnostic artifacts:
+Generate full visual diagnostic artifacts (pass `--hero-time <heroFrac>` matching `scratch/blueprint.txt`, default `0.5`, so `preview_hero.png` captures the scene when the hero object is fully assembled/on-stage rather than at `t = 0` during an intro):
 
 ```bash
-node scripts/render_anim.mjs scratch/anim_job.js --preview scratch/preview.png --hero-preview scratch/preview_hero.png --export-svg scratch/frame.svg
+node scripts/render_anim.mjs scratch/anim_job.js --preview scratch/preview.png --hero-preview scratch/preview_hero.png --hero-time 0.5 --export-svg scratch/frame.svg
 ```
 
 Visually inspect BOTH generated images using your file viewer tool:
-1. **`scratch/preview.png`** (6-keyframe timeline `0% -> 98%`)
-2. **`scratch/preview_hero.png`** (`1920x1080` ultra-sharp close-up)
-Compare side-by-side against **`scratch/storyboard.png`** (plus any Drive reference from `01_Wajib_Mirip` / `02_Referensi_Gaya`)!
+1. **`scratch/preview.png`** (6-keyframe timeline `0% -> 98%` — verify intro entrance, hero build-up, main action, and resolve/loop)
+2. **`scratch/preview_hero.png`** (`1920x1080` ultra-sharp close-up at hero state — verify **object fidelity, proportions, palette, and Flat Vector style match the Drive reference image from `01_Wajib_Mirip`**!)
 
 ---
 

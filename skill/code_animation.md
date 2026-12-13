@@ -38,6 +38,7 @@ Never dump overlapping paths into raw global `ctx` state! Always organize back-t
      const screen = phone.group('Phone_Screen', { x: 0, y: -10 });
      const badge = phone.group('Verified_Badge', { x: 160, y: -190, scale: badgeScale, opacity: badgeAlpha });
      ```
+   - When the concept has an **intro**, start the hero or sub-parts cleanly (e.g., `scale: 0`, `opacity: 0`, or outside scenic bounds in `full_footage`; in `cutout_greenscreen`, use `scale: 0`/`opacity: 0` or assembly *within* `[120..1800, 90..990]` so nothing ever clips at frame edges) and ease/spring into the exact Drive reference image layout by `heroFrac`.
    - Notice: setting `opacity: 0.75` on any `.layer()` or `.group()` AUTOMATICALLY triggers **Offscreen Pre-Comp** in `SvgScene` — inner shapes composite solidly onto one offscreen layer first before blending, guaranteeing **ZERO X-ray overlap transparency**!
 3. **Crisp Vector Paths & Two-Pass Outer Strokes**:
    - Use `.path('M ... C ... Z', { fill, stroke, strokeWidth, paintOrder: 'stroke fill' })`, `.rect(x, y, w, h, { rx, ... })`, `.circle(cx, cy, r, ...)`, `.roundedPoly(pts, radius, ...)`.

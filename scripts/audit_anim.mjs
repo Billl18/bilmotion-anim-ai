@@ -240,7 +240,8 @@ function main() {
 
     if (i === 0 || i === Math.floor(args.samples * 0.25) || i === Math.floor(args.samples * 0.5) || i === Math.floor(args.samples * 0.75) || i === args.samples) {
       const rgba = canvas.data();
-      variances.push({ t, variance: inspectVariance(rgba) });
+      const boundary = (i === 0 || i === args.samples);
+      variances.push({ t, boundary, variance: inspectVariance(rgba) });
       if (category === 'cutout_greenscreen' && i === Math.floor(args.samples * 0.5)) {
         greenscreenStats = inspectGreenscreenPixels(rgba, evalW, evalH);
       }
@@ -331,10 +332,13 @@ function main() {
     }
   }
 
-  // Blank frame check
-  const blankSamples = variances.filter((v) => v.variance < 1.5);
-  if (blankSamples.length > 0) {
-    errors.push(`Blank or nearly solid frame detected at t=${blankSamples.map((v) => v.t.toFixed(2) + 's').join(', ')}`);
+  // Blank frame check (allow empty/solid t=0 or t=duration for clean intros/outros,
+  // but fail if any active interior sample 25%/50%/75% or all samples are blank).
+  const interiorBlank = variances.filter((v) => !v.boundary && v.variance < 1.5);
+  const allBlank = variances.length > 0 && variances.every((v) => v.variance < 1.5);
+  if (allBlank || interiorBlank.length > 0) {
+    const bad = allBlank ? variances : interiorBlank;
+    errors.push(`Blank or nearly solid frame detected at t=${bad.map((v) => v.t.toFixed(2) + 's').join(', ')}`);
   }
 
   // Greenscreen purity & halo check
