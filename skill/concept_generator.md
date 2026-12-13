@@ -2,7 +2,7 @@
 
 You operate in two clean modes based on Google Drive folder **`Anim Code/01_Wajib_Mirip`**:
 - **Mode A (Folder Empty)**: Generate **10 distinct 2D Flat Vector Design images** for today's WIB theme, upload them to `01_Wajib_Mirip`, and stop cleanly until the next session.
-- **Mode B (Folder Has Image)**: Pick the oldest FIFO image, design a unique motion concept around it in **`scratch/blueprint.txt`** (**NO `storyboard.png`**), then code & render **1 final `.mp4` video**.
+- **Mode B (Folder Has Image)**: Pick the oldest FIFO image, run **Stage 1 (Pure Motion Concept Architect — long-text concept ONLY, zero coding yet)**, and ONLY AFTER saving the concept file proceed to **Stage 2 (Motion Code Engineer -> QA -> 4K `.mp4`)**.
 
 ---
 
@@ -20,8 +20,8 @@ Ensure the following structure exists in Google Drive (reuse existing folders if
 Before generating 10 new images (Mode A) OR designing a new motion concept (Mode B):
 Read **ONLY the filenames** of the **15–30 most recent entries** inside `Sudah di Eksekusi` (and existing files in `01_Wajib_Mirip`). Never read old file bodies.
 Use those titles to guarantee:
-- Every new image concept in a 10-image batch is distinct from recent runs AND distinct from the other 9 images in the same batch.
-- Every motion concept for a queued image introduces fresh choreography/camera/physics interaction rather than repeating an identical animation pattern inside that category.
+- Every new image concept in a 10-image batch is **100% distinct** in object/scene type from recent runs AND from the other 9 images in the same batch (never slightly tweak colors/angles of the same object).
+- Every motion concept for a queued image uses fresh, non-cliché choreography rather than repeating generic upload–download–search–delete–security patterns or duplicating prior animations.
 
 ---
 
@@ -40,30 +40,41 @@ Check current day (`Asia/Jakarta`, UTC+7):
 ## 4. Mode A — When `01_Wajib_Mirip` Is Empty (Generate 10 Flat Vector Images Only)
 When `01_Wajib_Mirip` has 0 images:
 1. Plan **10 distinct concepts** matching today's WIB theme, mixed cleanly across both commercial formats:
-   - **Cutout-ready subjects (~5 images)**: One cohesive multi-part hero object/UI assembly (e.g., Isometric Smart Wallet + Floating Coins, Rocket Thruster + Telemetry Dial, Parcel Box + Shield) centered cleanly on a solid uniform background (pure `#00FF00` or clean flat solid contrast backdrop) with clear silhouette separation.
+   - **Cutout-ready subjects (~5 images)**: One cohesive multi-part hero object/UI assembly centered cleanly on a solid uniform background (pure `#00FF00` or clean flat solid contrast backdrop) with clear silhouette separation.
    - **Full-footage scenes (~5 images)**: Complete layered flat vector illustration with background environment, midground props, main hero centerpiece, and foreground accents.
-2. **Mandatory Image Generation Style**: Every generated image MUST strictly be **clean 2D Flat Vector Design** (crisp geometric shapes, solid color fills/subtle flat gradients, sharp silhouettes, zero photorealism, zero 3D realistic textures, zero human/animal anatomical faces).
+2. **Mandatory Image Generation Style**: Every generated image MUST strictly be **clean 2D Flat Vector Design** (crisp geometric shapes, solid color fills/subtle flat gradients, sharp silhouettes, zero photorealism, zero human/animal anatomical faces, zero oval ground drop shadows, zero corner L-brackets, 100% copyright-safe).
 3. Generate all 10 images via image generation and upload them to **`01_Wajib_Mirip`** with descriptive names (e.g. `CUTOUT_<Slug>.png` / `FOOTAGE_<Slug>.png`).
-4. **Stop right here** — do NOT generate any storyboard, code, or `.mp4` animation during Mode A. The next scheduled session will find `01_Wajib_Mirip` populated and animate them FIFO.
+4. **Stop right here** — do NOT generate any concept text, code, or `.mp4` animation during Mode A. The next scheduled session will find `01_Wajib_Mirip` populated and animate them FIFO.
 
 ---
 
-## 5. Mode B — When `01_Wajib_Mirip` Has Image(s) (Step 1: Concept -> Step 2: Code)
+## 5. Mode B — Strict Two-Stage Execution When `01_Wajib_Mirip` Has Image(s)
 Pick **ONLY ONE (1)** oldest FIFO image in `01_Wajib_Mirip`.
 
-### Step 1: Write `scratch/blueprint.txt` (NO Storyboard Image!)
-Inspect the reference image carefully and design a motion choreography tailored to its visual structure:
-1. **Reference Image = Mandatory Hero Object & Style (NOT Forced Frame 0!)**:
-   - The reference image dictates the **exact hero object(s), layout proportions, palette hexes, and Flat Vector style** that MUST appear clearly on screen once assembled/entered.
-   - **With Intro / Entrance (when natural for the concept)**: Start `t = 0` from a clean intro state (e.g., empty `#00FF00` / clean scenic sky, parts scaled down at `scale = 0`, sliding/arcing in cleanly, or assembling piece by piece with staggered `stepSpring`), smoothly reach the **full hero composition matching the reference image**, execute the core dynamic animation/interaction, and resolve cleanly (or seamlessly loop back).
-   - **Without Intro (continuous idle/cycle loop)**: Only start & end directly in the reference image's state when the concept is inherently continuous (e.g., orbiting planets, spinning gears, hovering loop).
-2. **Category Classification (`cutout_greenscreen` vs `full_footage`)**:
-   - If the reference is an isolated hero object on greenscreen or plain solid backdrop -> `cutout_greenscreen` (`scene.greenscreen('#00FF00')`, all pixels strictly inside `[120..1800, 90..990]`, zero drop shadows/blur onto `#00FF00`).
-   - If the reference is a full scenic environment -> `full_footage` (rich layered flat vector scene).
-3. **Write `scratch/blueprint.txt`**:
-   - Title, Category, Duration (`6.0–12.0s`), Loop (`true/false`), Palette (exact hexes sampled from reference image), **Hero Timestamp (`heroFrac`, e.g. `0.5`, where the scene best represents the reference image)**.
-   - Bottom-to-top SVG `<g>` layer hierarchy.
-   - Phase-by-phase choreography (`Intro` -> `Hero State / Main Action` -> `Resolve/Loop`) mapped to `bm.sequence`, `bm.steeringTrack`, `bm.bounceTrajectory`, and `bm.stepSpring`.
+### Stage 1: Pure Motion Concept Architect (`scratch/concept_prompt.txt` + `scratch/blueprint.txt`)
+**STRICT PHASE BARRIER**: Act strictly as a **Senior Microstock 2D Motion Graphic Director & Prompt Architect** (`microstock_2d_animation_concept_generator`). Do **NOT** think about JavaScript, code syntax, `bm.*`, `SvgScene`, or libraries yet! Write **`scratch/concept_prompt.txt`** COMPLETELY first before Stage 2 begins.
 
-### Step 2: Proceed directly to `skill/code_animation.md` -> `skill/motion_qa_reviewer.md`
-Do **NOT** generate `scratch/storyboard.png`. Use the Drive reference image directly alongside `scratch/blueprint.txt` while coding `scratch/anim_job.js`, then verify `scratch/preview_hero.png` (at `--hero-time <heroFrac>`) + `scratch/preview.png` against the Drive reference image.
+#### Rules for `scratch/concept_prompt.txt` (Long-Text Descriptive Prompt):
+1. **Language & Format**:
+   - Write the ENTIRE concept inside **`scratch/concept_prompt.txt`** in **clear, cinematic, highly descriptive English** as **one rich, dense, continuous long-text paragraph** (NO markdown bullet lists, NO numbered steps inside the concept, NO opening filler like *"Create an SVG animation..."*).
+   - **NEVER mention code/libraries** (`SVG animation`, `GSAP`, `HTML5 Canvas`, `ctx`, `SvgScene`, JavaScript, etc.) inside `scratch/concept_prompt.txt` — focus purely on visual composition, subject anatomy, background atmosphere, and kinetic motion choreography.
+2. **Visual & Style Fidelity from Reference Image**:
+   - Faithfully extract and describe the **exact Visual Style** (flat vector geometry, stroke weights, shading layers, exact color palette) and **Hero Subject(s) + Background Style** (`cutout_greenscreen` solid chroma `#00FF00` OR `full_footage` full scene) from the Drive image.
+   - **Reference Image = Mandatory Hero State, NOT Forced Frame 0**: Intelligently analyze the object and scenario to choose the best flow structure:
+     - **`Intro–Action–Outro` (when intro fits the concept)**: Elements emerge/assemble gracefully from a clean canvas at `0s` (NOT popping abruptly), form the **exact full hero state matching the reference image**, perform vivid mechanical/kinetic interactions in the middle phase, and resolve/exit cleanly at the end. Explicitly describe that entrance choreography so the coding engineer does NOT force Frame 0 to look identical to the reference image!
+     - **`Standby Seamless Loop` (when continuous idle/cycle fits best)**: Subject starts already positioned in the reference state at `0s` and performs smooth cyclic motion returning identically to the start frame.
+3. **Microstock Hygiene & Text Directives (Explicit inside the English paragraph)**:
+   - Avoid cliché template loops (`upload-download-search-delete-security`).
+   - If the animation contains descriptive bullet-point text blocks, explicitly specify actual **"Lorem ipsum dolor sit amet..."** copy rather than skeleton/outline bars (and English labels if UI titles are present; no realistic human/animal faces).
+   - Explicitly specify: **no oval ground shadow under the subject**, **no corner L-brackets or framing ticks at the corners**, and **100% copyright-safe** original geometry.
+
+#### Accompanying `scratch/blueprint.txt` (Technical Spec Bridge for Stage 2):
+Right after finishing `scratch/concept_prompt.txt`, write a short technical map in **`scratch/blueprint.txt`**:
+- Title, Category (`cutout_greenscreen` or `full_footage`), Duration (`6.0–12.0s`), Loop (`true/false`), Palette (exact hexes sampled from the Drive image), **Hero Timestamp (`heroFrac`, e.g. `0.5`, where the hero state best matches the Drive image)**.
+- Bottom-to-top `<g>` layer stack and `bm.sequence` / `bm.steeringTrack` / `bm.bounceTrajectory` / `bm.stepSpring` plan executing `scratch/concept_prompt.txt`.
+
+*(Do **NOT** generate `scratch/storyboard.png`.)*
+
+### Stage 2: Motion Code Engineer (`skill/code_animation.md` -> `skill/motion_qa_reviewer.md`)
+ONLY AFTER `scratch/concept_prompt.txt` and `scratch/blueprint.txt` are saved on disk:
+Read **`scratch/concept_prompt.txt`**, **`scratch/blueprint.txt`**, and the Drive reference image together to author **`scratch/anim_job.js`**, pass `audit_anim.mjs`, verify `scratch/preview_hero.png` (`--hero-time <heroFrac>`) + `scratch/preview.png`, render **1 master `.mp4` (`3840x2160`, 60fps True-CBR ~75 MB)** without thumbnail or `.zip`, archive the image to `Sudah di Eksekusi`, and deliver `.mp4` directly in chat.

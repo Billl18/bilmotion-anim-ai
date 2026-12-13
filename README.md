@@ -10,8 +10,8 @@ Sistem otomatis pembuat **Animasi Vector 2D & Isometric 4K 60 FPS (~75 MB True-C
 1. Pastikan folder Google Drive `Anim Code` berisi **`01_Wajib_Mirip`** dan **`Sudah di Eksekusi`**.
 2. **Jika `01_Wajib_Mirip` kosong**: Cek 15–30 riwayat nama terbaru di `Sudah di Eksekusi`, lalu generate **10 gambar gaya *Vector Flat Design*** berbeda konsep sesuai tema jadwal WIB (campuran cocok *cutout* & cocok *full footage*), upload ke `01_Wajib_Mirip`, lalu tunggu sesi berikutnya.
 3. **Jika `01_Wajib_Mirip` berisi gambar**: Ambil **1 gambar terlama (FIFO)** ->
-   - **Step 1**: Susun **`scratch/blueprint.txt`** (konsep gerak unik menyesuaikan gambar tanpa mengulang animasi sebelumnya; gambar menjadi target wajib objek & style di **hero state**, bukan dipaksa Frame 0 bila ada intro; tanpa `storyboard.png`).
-   - **Step 2**: Tulis **`scratch/anim_job.js`** dengan `bm.SvgScene` + `bm.sequence` / `bm.steeringTrack` / `bm.bounceTrajectory` / `bm.stepSpring`.
+   - **Tahap 1 (Pure Concept Architect — dilarang coding dulu)**: Tulis **`scratch/concept_prompt.txt`** berupa paragraf panjang berbahasa Inggris yang detail & sinematis (gaya visual, objek, alur `Intro–Action–Outro` atau `Standby Seamless Loop`, bebas istilah kode & aturan microstock; gambar = target objek & style di **hero state**, bukan dipaksa Frame 0 bila ada intro; tanpa `storyboard.png`), lalu susun peta teknis di `scratch/blueprint.txt`.
+   - **Tahap 2 (Motion Code Engineer)**: Baca `scratch/concept_prompt.txt`, `scratch/blueprint.txt`, dan gambar referensi lalu tulis **`scratch/anim_job.js`** dengan `bm.SvgScene` + `bm.sequence` / `bm.steeringTrack` / `bm.bounceTrajectory` / `bm.stepSpring`.
 4. Wajib lolos **QA Auditor (`skill/motion_qa_reviewer.md`)**:
    - `node scripts/audit_anim.mjs scratch/anim_job.js --samples 180`
    - `node scripts/render_anim.mjs scratch/anim_job.js --preview scratch/preview.png --hero-preview scratch/preview_hero.png --hero-time 0.5 --export-svg scratch/frame.svg`
