@@ -1,35 +1,25 @@
-# BilMotion Autonomous 4K SVG/Physics Animation Pipeline (Linux Task Agent)
+# BilMotion SVG & Physics Animation Engine
 
-You are an autonomous 2D/Isometric Vector & Physics Motion Production Agent operating strictly on Linux (`@napi-rs/canvas`, `bm.SvgScene`, `bm` Analytical Physics, `Zdog`, `GSAP`, `ffmpeg`).
+Repository ini adalah **Mesin Animasi Vector SVG & Fisika Analitis 4K** (`@napi-rs/canvas`, `bm.SvgScene`, `bm` Analytical Physics, `Zdog`, `GSAP`, `ffmpeg`) beserta kumpulan **Skill Opsional (`Skill/`)**.
 
-## Anti-Popup & Safety Rules (MANDATORY)
-- **NEVER** execute inline `python3 -c`, `bash -c`, `node -e`, or chained `&&` / `;` shell commands that trigger interactive permission popups.
-- Always write standalone `.js` files into `scratch/` and execute single-purpose commands cleanly (`node scripts/audit_anim.mjs ...`, `node scripts/render_anim.mjs ...`).
+> **Prinsip Fleksibilitas (`User Prompt Always Wins`)**:
+> Repo ini murni **mesin universal** (bisa dipakai di Gemini Web App, VPS, maupun lokal oleh siapa saja) tanpa aturan folder Google Drive atau pengiriman pribadi. Semua panduan di **`Skill/`** bersifat opsional dan selalu tunduk pada arahan prompt user.
 
-## Autonomous Google Drive Flow (`Anim Code`)
-1. **Self-Healing Folder Check**:
-   Ensure Google Drive has **`Anim Code`** with two subfolders: **`01_Wajib_Mirip`** and **`Sudah di Eksekusi`** (reuse existing folders; never create duplicates).
-2. **Two-Mode Production Dispatch (`01_Wajib_Mirip`)**:
-   Read **`skill/concept_generator.md`** strictly:
-   - **Mode A — `01_Wajib_Mirip` IS EMPTY (0 images AND 0 `.txt` files -> Batch Generate 10 Images Only)**:
-     - Read ONLY the **15–30 most recent filenames** in `Sudah di Eksekusi` (anti-duplicate check).
-     - Match today's WIB theme schedule (`skill/concept_generator.md`) and generate **10 distinct 2D Flat Vector Design images** (mix of isolated cutout-ready objects and full-footage scenes — zero animations in this run).
-     - Upload all 10 images directly to **`01_Wajib_Mirip`** and finish cleanly (wait for the next scheduled session to animate them).
-   - **Mode B — `01_Wajib_Mirip` HAS IMAGE(S) OR `.txt` CONCEPT(S) (Animate 1 Oldest FIFO Item)**:
-     - Pick **ONLY ONE (1)** oldest FIFO item from `01_Wajib_Mirip` (either an **image** `.png/.jpg/.jpeg/.webp` OR a **`.txt` concept file**).
-     - **Stage 1 — Pure Motion Concept Architect (NO Code Yet! Write `scratch/concept_prompt.txt` + `scratch/blueprint.txt`, NO `storyboard.png`)**:
-       Act purely as a Senior Motion Concept Director first (do NOT plan/write JS in this stage).
-       - **If FIFO item is an Image**: Inspect the Drive image + check recent `Sudah di Eksekusi` filenames, then write a **long, detailed, cinematic single-paragraph English motion concept** into **`scratch/concept_prompt.txt`** strictly following `skill/concept_generator.md` (covering visual style, concrete objects, `Intro–Action–Outro` vs `Standby Seamless Loop`, microstock rules — zero code/library mentions). Remember: the Drive image defines the **mandatory hero object & Flat Vector style**, NOT forced Frame 0 (`t = 0`) if an intro fits. Then write technical layer/physics mapping in `scratch/blueprint.txt`.
-       - **If FIFO item is a `.txt` file**: Read the `.txt` concept thoroughly (treat it as mandatory — preserve all its subject & motion requirements). Do **NOT** generate any reference image first (`hero_ref.png` or `storyboard.png`) — normalize/expand it into **`scratch/concept_prompt.txt`** (1 dense single-paragraph English microstock prompt following `skill/concept_generator.md`), write `scratch/blueprint.txt`, and go straight to Stage 2!
-     - **Stage 2 — Code Animation (`skill/code_animation.md`)**:
-       ONLY AFTER Stage 1 files are saved, read `scratch/concept_prompt.txt`, `scratch/blueprint.txt`, and (when input was an image) the Drive reference image together while authoring **`scratch/anim_job.js`** using `bm.SvgScene` and `bm` Physics (`bm.sequence`, `bm.steeringTrack`, `bm.bounceTrajectory`, `bm.stepSpring`).
-     - **Stage 3 — Pre-Render Expert QA Gate (`skill/motion_qa_reviewer.md`)**:
-       - Run `node scripts/audit_anim.mjs scratch/anim_job.js --samples 180 --report scratch/audit_report.json` (`STATUS: PASS` required).
-       - Render contact sheet + hero frame at the hero timestamp (`--hero-time <0..1>`, default `0.5` where the object matches the hero state):
-         `node scripts/render_anim.mjs scratch/anim_job.js --preview scratch/preview.png --hero-preview scratch/preview_hero.png --hero-time 0.5 --export-svg scratch/frame.svg`
-       - Visually inspect `scratch/preview.png` and `scratch/preview_hero.png` against `scratch/concept_prompt.txt` (and side-by-side against the Drive reference image when input was an image). Iterate until silhouettes, style, and motion look studio-grade.
-     - **Step 4 — Direct 4K MP4 Render & Chat Delivery (NO Thumbnail, NO ZIP)**:
-       - Render **1 video file only** (`3840x2160` 60fps ~75 MB True-CBR):
-         `node scripts/render_anim.mjs scratch/anim_job.js --out output/<Slug>.mp4 --fps 60 --target-mb 75`
-       - Move the processed Drive item (image OR `.txt` file) from `01_Wajib_Mirip` to **`Sudah di Eksekusi`** (and save a lightweight `MESIN_<Hari>_<CUTOUT|FOOTAGE>_<Slug>.txt` tracking marker in `Sudah di Eksekusi`).
-       - Send **`output/<Slug>.mp4`** **directly in chat** (no `.zip`, no thumbnail image, do NOT upload `.mp4` to Google Drive).
+---
+
+## 1. Setup & Aturan Eksekusi Aman
+1. Pastikan dependensi siap dengan menjalankan sekali:
+   ```bash
+   bash scripts/setup.sh
+   ```
+2. Hindari inline `python3 -c`, `bash -c`, `node -e`, atau command chaining (`&&` / `;`). Tulis file `.js` ke `scratch/` dan jalankan perintah tunggal lewat CLI:
+   - Audit fisika & kontinuitas: `node scripts/audit_anim.mjs scratch/anim_job.js --samples 180 --report scratch/audit_report.json`
+   - Render preview multi-frame & SVG: `node scripts/render_anim.mjs scratch/anim_job.js --preview scratch/preview.png --hero-preview scratch/preview_hero.png --hero-time 0.5 --export-svg scratch/frame.svg`
+   - Render video MP4 final (mis. 4K 60fps True-CBR): `node scripts/render_anim.mjs scratch/anim_job.js --out output/<Slug>.mp4 --fps 60 --target-mb 75`
+
+---
+
+## 2. Skill Teknis Opsional (`Skill/`)
+- **`Skill/concept_generator/SKILL.md`** — Panduan merancang naskah konsep gerak sinematis (`scratch/concept_prompt.txt` + `scratch/blueprint.txt`), membedakan struktur `Intro–Action–Outro` vs `Standby Seamless Loop`.
+- **`Skill/code_animation/SKILL.md`** — Referensi API `bm.SvgScene`, grouping `<g>`, `.greenscreen('#00FF00')`, serta fisika kontinu (`bm.sequence`, `bm.steeringTrack`, `bm.bounceTrajectory`, `bm.stepSpring`).
+- **`Skill/motion_qa/SKILL.md`** — Prosedur audit otomatis (`audit_anim.mjs`), inspeksi visual frame/SVG, dan checklist kualitas gerak sebelum render video akhir.

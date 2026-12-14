@@ -1,12 +1,18 @@
-# BilMotion SVG Layer & Analytical Physics Engine Rules
+# BilMotion SVG & Physics Animation Engine
 
-This repository provides a headless **4K 60fps True-CBR (~75 MB)** Hybrid SVG Scene Graph + Skia Vector & Analytical Physics Engine (`bm.SvgScene`, `bm.sequence`, `bm.steeringTrack`, `bm.bounceTrajectory`, `bm.stepSpring`, `Zdog`, `GSAP`).
+This repository is a **pure, universal 2D/Isometric Vector & Analytical Physics Motion Engine** (`@napi-rs/canvas`, `bm.SvgScene`, `bm` Physics, `Zdog`, `GSAP`, `ffmpeg`) with optional modular technical guides in **`Skill/`**.
 
-## Autonomous Drive Workflow (`Anim Code`)
-1. Ensure Drive folders exist (`Anim Code` -> `01_Wajib_Mirip` and `Sudah di Eksekusi`).
-2. Check **`01_Wajib_Mirip`**:
-   - **If empty (0 images and 0 `.txt` concepts)**: Check 15–30 newest filenames in `Sudah di Eksekusi` for anti-duplicate, generate **10 distinct 2D Flat Vector Design images** following the daily WIB theme (mixed `cutout_greenscreen`-ready isolated objects and `full_footage` scenes), upload all 10 to `01_Wajib_Mirip`, and end the run (wait for next session).
-   - **If non-empty (has image(s) or `.txt` concept(s))**: Pick the **1 oldest FIFO item** (image OR `.txt` concept) in `01_Wajib_Mirip` -> **Stage 1 (Pure Concept Architect, NO code yet)**: if image, write long-text English descriptive concept paragraph `scratch/concept_prompt.txt` + `scratch/blueprint.txt` (`skill/concept_generator.md`, **no `storyboard.png`**, treating the image as mandatory hero state & style rather than forced Frame 0 if intro is needed); if `.txt`, read the `.txt` concept thoroughly, normalize/expand into `scratch/concept_prompt.txt` + `scratch/blueprint.txt` (**do NOT generate any reference image first — go straight to Stage 2**) -> **Stage 2 (Code Engineer)**: read `scratch/concept_prompt.txt` + `scratch/blueprint.txt` (+ Drive reference image when input was an image) and author `scratch/anim_job.js` (`skill/code_animation.md`).
-3. Follow `skill/motion_qa_reviewer.md`: run `node scripts/audit_anim.mjs scratch/anim_job.js --samples 180`, then `node scripts/render_anim.mjs scratch/anim_job.js --preview scratch/preview.png --hero-preview scratch/preview_hero.png --hero-time <frac> --export-svg scratch/frame.svg` and inspect both images against `scratch/concept_prompt.txt` (plus the Drive reference image when applicable).
-4. Render final 4K 60fps True-CBR ~75 MB directly to `output/<Slug>.mp4` (**no thumbnail image, no `.zip`**), move the processed Drive item (image or `.txt`) + write `MESIN_<Hari>_<CUTOUT|FOOTAGE>_<Slug>.txt` in `Sudah di Eksekusi`, and send **`output/<Slug>.mp4`** directly to Chat (not Drive).
-5. **Never** run `python3 -c`, `bash -c`, `node -e`, or shell command chaining.
+> **User Prompt Always Wins**:
+> No personal cloud drive paths, schedules, or delivery constraints are hardcoded in this repository. All guides in **`Skill/`** are optional technical references; follow user instructions or custom skills whenever provided.
+
+## 1. Setup & CLI Commands
+1. Install runtime dependencies once: `bash scripts/setup.sh`.
+2. Write standalone `.js` animation scripts (e.g. `scratch/anim_job.js`) and avoid inline `node -e`, `bash -c`, or `&&`/`;` command chaining:
+   - Telemetry & continuity audit: `node scripts/audit_anim.mjs scratch/anim_job.js --samples 180 --report scratch/audit_report.json`
+   - Preview contact sheet, hero frame, & SVG export: `node scripts/render_anim.mjs scratch/anim_job.js --preview scratch/preview.png --hero-preview scratch/preview_hero.png --hero-time 0.5 --export-svg scratch/frame.svg`
+   - Final MP4 encode: `node scripts/render_anim.mjs scratch/anim_job.js --out output/<Slug>.mp4 --fps 60 --target-mb 75`
+
+## 2. Optional Skills (`Skill/`)
+- `Skill/concept_generator/SKILL.md` — Two-stage motion concept architect (`scratch/concept_prompt.txt` + `scratch/blueprint.txt`, `Intro–Action–Outro` vs `Standby Seamless Loop`).
+- `Skill/code_animation/SKILL.md` — `bm.SvgScene` `<g>` scene graph, greenscreen cutout rules, `Zdog` integration, and `bm.*` continuous physics API.
+- `Skill/motion_qa/SKILL.md` — Telemetry/loop audit (`audit_anim.mjs`), visual inspection (`--preview` & `--hero-preview`), and director polish checklist.
